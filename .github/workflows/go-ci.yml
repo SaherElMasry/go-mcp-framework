@@ -1,0 +1,61 @@
+
+name: Go CI
+
+# When should this workflow run?
+on:
+  push:
+    branches: [master]
+
+  pull_request:
+    branches: [master]
+
+  workflow_dispatch:
+
+# Minimum permissions required
+permissions:
+  contents: read
+
+# Cancel older runs when a newer commit is pushed
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Go Quality Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download repository source code
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # 2. Install Go using the version in go.mod
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # 3. Check Go formatting
+      - name: Check formatting
+        run: |
+          files=$(gofmt -l $(git ls-files '*.go'))
+
+          if [ -n "$files" ]; then
+            echo "The following files need gofmt:"
+            echo "$files"
+            exit 1
+          fi
+
+      # 4. Static analysis
+      - name: Run go vet
+        run: go vet ./...
+
+      # 5. Run all tests with race detector
+      - name: Run tests
+        run: go test -race -count=1 -timeout 5m ./...
+
+      # 6. Build all packages
+      - name: Build
+        run: go build ./...
