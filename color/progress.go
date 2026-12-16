@@ -269,15 +269,15 @@ func Banner(title, subtitle string) string {
 		// Fix: Don't use strings as format
 		topBorder := "╔" + strings.Repeat("═", width) + "╗\n"
 		buf.WriteString(Cyan("%s", topBorder))
-		
+
 		leftBorder := Cyan("%s", "║")
 		rightBorder := Cyan("%s", "║\n")
 		buf.WriteString(leftBorder + Colorize(centerText(title, width), ColorBrightWhite, Bold) + rightBorder)
-		
+
 		if subtitle != "" {
 			buf.WriteString(leftBorder + Colorize(centerText(subtitle, width), ColorBrightBlack) + rightBorder)
 		}
-		
+
 		bottomBorder := "╚" + strings.Repeat("═", width) + "╝\n"
 		buf.WriteString(Cyan("%s", bottomBorder))
 	}
